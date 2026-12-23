@@ -2,6 +2,8 @@
 
 WIM 3.3.5 shows whispers and chat in instant messenger windows. This version is adapted to the Hour of Twilight client.
 
+![A WIM whisper window in Hour of Twilight, showing the sender's archetype icon and colour](docs/screenshot.png)
+
 Original addon by Pazza (Bronzebeard): https://www.wowace.com/projects/wim-3
 
 ## Install
