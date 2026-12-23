@@ -16,6 +16,8 @@ Copy the `WIM` folder into `Interface/AddOns` in your Hour of Twilight folder. T
 - A plain `/who` opens the Who list.
 - Messages relayed from Discord show the Discord icon, also in history.
 - WIM starts up once, even if `VARIABLES_LOADED` fires again.
+- WIM loads on the native client, which has no `realmListbn` CVar.
+- The minimap button waits for the minimap layout at login and sits above minimap art.
 
 Edits in the code are marked `-- HoT:`.
 

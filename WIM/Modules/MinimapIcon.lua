@@ -296,7 +296,7 @@ local function createMinimapIcon()
             local scale = _G.UIParent:GetEffectiveScale();
             self:SetPoint("CENTER", _G.UIParent, free.point, free.x/scale, free.y/scale)
         else
-            self:SetFrameStrata("BACKGROUND");
+            self:SetFrameStrata("MEDIUM"); -- HoT: BACKGROUND sat under minimap art
             self:SetParent(_G.Minimap);
             self:SetFrameLevel(8);
             local angle = math.rad(db.minimap.position or random(0, 360));
