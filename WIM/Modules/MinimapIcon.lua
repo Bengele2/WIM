@@ -347,6 +347,9 @@ local function createMinimapIcon()
             self:ClearAllPoints();
             self:SetPoint('CENTER', x, y);
             local free = db.minimap.free_position;
+            -- HoT: the minimap may not be laid out yet at login; the helper frame below retries.
+            self.awaitingLayout = not (self:GetLeft() and self:GetTop());
+            if(self.awaitingLayout) then return; end
             local scale = self:GetEffectiveScale();
             free.point, free.x, free.y = getFreePoints((self:GetLeft() + self:GetWidth()/2)*scale, (self:GetTop() - self:GetHeight()/2)*scale);
         end
@@ -355,6 +358,10 @@ local function createMinimapIcon()
     
     local helperFrame = _G.CreateFrame("Frame");
     helperFrame:SetScript("OnUpdate", function(self)
+            if(icon.awaitingLayout and icon:GetLeft() and icon:GetTop()) then -- HoT
+                icon.awaitingLayout = nil;
+                icon:UpdatePosition();
+            end
             if(not icon.dragging and not icon.registeredForDrag and IsShiftKeyDown() and GetMouseFocus() == icon) then
                 icon.registeredForDrag = true;
                 icon:RegisterForDrag('LeftButton');

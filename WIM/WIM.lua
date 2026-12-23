@@ -23,12 +23,13 @@ useProtocol2 = false; -- test switch for new W2W Protocol. (Dev use only)
 isPTR = select(4, _G.GetBuildInfo()) >= 30100;
 
 -- is Private Server?
-isPrivateServer = not (string.match(_G.GetCVar("realmList"), "worldofwarcraft.com$")
-                        or string.match(_G.GetCVar("realmList"), "battle.net$")
-                        or string.match(_G.GetCVar("realmListbn"), "battle.net$")) and true or false;
+-- HoT: the native client has no realmListbn CVar, which stopped this file from loading.
+local realmList = _G.GetCVar("realmList") or "";
+isPrivateServer = not (string.match(realmList, "worldofwarcraft.com$")
+                        or string.match(realmList, "battle.net$")) and true or false;
 
 -- is US or EU server?
-isUS = _G.GetCVar("realmList"):sub(1,2) == "us" and true or false;
+isUS = realmList:sub(1,2) == "us" and true or false;
 
 constants = {}; -- constants such as class colors will be stored here. (includes female class names).
 modules = {}; -- module table. consists of all registerd WIM modules/plugins/skins. (treated the same).
