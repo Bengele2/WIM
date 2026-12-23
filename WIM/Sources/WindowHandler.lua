@@ -834,6 +834,36 @@ local function instantiateWindow(obj)
     widgets.msg_box.widgetName = "msg_box";
     
     --Addmessage functions
+    -- HoT: lines drawn before the who result are kept, so names can be redrawn in the archetype's color.
+    local displayAddMessage = widgets.chat_display.AddMessage;
+    widgets.chat_display.AddMessage = function(self, msg, r, g, b, ...)
+        local lines = obj.linesAwaitingClass;
+        if(lines) then
+                if(#lines >= 128) then
+                        obj.linesAwaitingClass = nil; -- the display holds no more than this; stop waiting.
+                else
+                        table.insert(lines, {msg, r, g, b});
+                end
+        end
+        displayAddMessage(self, msg, r, g, b, ...);
+    end
+    
+    obj.RedrawAwaitingLines = function(self)
+        local lines, display = self.linesAwaitingClass, self.widgets.chat_display;
+        local class = constants.classes[self.class];
+        if(not lines or not class) then return; end
+        self.linesAwaitingClass = nil;
+        if(not db.coloredNames or #lines == 0 or display:GetNumMessages() ~= #lines) then return; end
+        local name = string.gsub(self.theUser, "%W", "%%%0");
+        display:Clear();
+        for i=1, #lines do
+                local line = lines[i];
+                local msg = string.gsub(line[1], "(|Hplayer:"..name..":%d+|h).-|h", "%1|cff"..class.color..self.theUser.."|r|h");
+                display:AddMessage(msg, line[2], line[3], line[4]);
+        end
+        updateScrollBars(self);
+    end
+    
     obj.AddMessage = function(self, msg, ...)
 	msg = applyStringModifiers(msg, self.widgets.chat_display);
 	self.widgets.chat_display:AddMessage(msg, ...);
@@ -918,6 +948,7 @@ local function instantiateWindow(obj)
 		obj.location = result.Zone;
 		obj:UpdateIcon();
 		obj:UpdateCharDetails();
+		obj:RedrawAwaitingLines(); -- HoT
 	end
     end
     
@@ -1215,6 +1246,7 @@ local function loadWindowDefaults(obj)
 	obj.level = "";
 	obj.race = "";
 	obj.class = "";
+	obj.linesAwaitingClass = obj.type == "whisper" and {} or nil; -- HoT
 	obj.location = "";
         obj.demoSave = nil;
         obj.classColor = "ffffff";
@@ -1903,7 +1935,7 @@ local function applyBracket(index)
                 end
 end
 
--- HoT: messages relayed from Discord carry the "DISCORD" flag; show HoT's Discord icon before the name.
+-- HoT: world chat relayed from Discord carries the "DISCORD" flag; show HoT's Discord icon before the name.
 local function getDiscordIcon(flag)
                 return flag == "DISCORD" and "|TInterface\\ChatFrame\\UI-ChatIcon-Discord.blp:0:2:0:-3|t " or "";
 end
@@ -1913,7 +1945,13 @@ RegisterMessageFormatting(L["Default"], function(smf, event, ...)
                 arg11 = arg11 or 0;
                 local doColoredNames = constants.classes.GetColoredNameByChatEvent;
 		if(event == "CHAT_MSG_WHISPER") then
-			return getDiscordIcon(arg6)..applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
+                        -- HoT: the class cached for a GUID can be stale; use the archetype the title bar shows.
+                        local win = smf.parentWindow;
+                        local class = arg12 and win and win.type == "whisper" and win.theUser == arg2 and constants.classes[win.class];
+                        if(class and db.coloredNames) then
+                                return applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h|cff"..class.color..arg2.."|r|h"..applyBracket(2)..": "..arg1;
+                        end
+			return applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
 		elseif(event == "CHAT_MSG_WHISPER_INFORM") then
                         arg11 = arg11 or 0;
 			return applyBracket().."|Hplayer:".._G.UnitName("player")..":"..arg11.."|h"..(db.coloredNames and constants.classes.GetMyColoredName() or _G.UnitName("player")).."|h"..applyBracket(2)..": "..arg1;
@@ -1936,7 +1974,7 @@ RegisterMessageFormatting(L["Default"], function(smf, event, ...)
                                 event == "CHAT_MSG_CHANNEL" or event == "CHAT_MSG_BATTLEGROUND" or event == "CHAT_MSG_BATTLEGROUND_LEADER") then
                         return getDiscordIcon(arg6)..applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
                 elseif(event == "CHAT_MSG_RAID_WARNING") then
-                        return _G.RAID_WARNING.." "..getDiscordIcon(arg6)..applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
+                        return _G.RAID_WARNING.." "..applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
                 elseif(event == "CHAT_MSG_CHANNEL_JOIN") then
                         return string.format(_G.CHAT_CHANNEL_JOIN_GET, arg2);
                 elseif(event == "CHAT_MSG_CHANNEL_LEAVE") then

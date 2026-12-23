@@ -150,7 +150,7 @@ function classes.GetColoredNameByChatEvent(event, arg1, arg2, arg3, arg4, arg5, 
      if(arg12 and arg12 ~= "") then
           local localizedClass, englishClass, localizedRace, englishRace, sex = _G.GetPlayerInfoByGUID(arg12)
           if ( englishClass ) then
-               local classColorTable = _G.RAID_CLASS_COLORS[englishClass];
+               local classColorTable = isHoT and _G.GetTimewalkerSubclassColor(englishClass) or _G.RAID_CLASS_COLORS[englishClass]; -- HoT
                if ( not classColorTable ) then
                     return arg2;
                end
