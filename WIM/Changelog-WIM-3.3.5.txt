@@ -1,0 +1,52 @@
+------------------------------------------------------------------------
+r263 | pazza | 2010-06-23 14:26:22 +0000 (Wed, 23 Jun 2010) | 5 lines
+Changed paths:
+   A /tags/3.3.5 (from /trunk:262)
+
+Tagging as 3.3.5
+
+    *Updated for WoW version 3.3.5
+    +Added initial BattleNet whisper support.
+    +Added history recording for Party Leader (Thanks Stewart).
+------------------------------------------------------------------------
+r262 | pazza | 2010-06-23 14:25:07 +0000 (Wed, 23 Jun 2010) | 1 line
+Changed paths:
+   M /trunk/ChangeLog.lua
+   M /trunk/Modules/ShortcutBar.lua
+   M /trunk/Sources/WindowHandler.lua
+   M /trunk/WIM.lua
+
+Prep for tagging.
+------------------------------------------------------------------------
+r261 | pazza | 2010-06-23 13:29:47 +0000 (Wed, 23 Jun 2010) | 1 line
+Changed paths:
+   M /trunk/ChangeLog.lua
+   M /trunk/Modules/History.lua
+   M /trunk/Modules/ShortcutBar.lua
+   M /trunk/Modules/Sounds.lua
+   M /trunk/Modules/URLHandler.lua
+   M /trunk/Modules/W2W.lua
+   M /trunk/Modules/WhisperEngine.lua
+   M /trunk/Sources/Options/CoreOptions.lua
+   M /trunk/Sources/Socket.lua
+   M /trunk/Sources/ToolBox.lua
+   M /trunk/Sources/WindowHandler.lua
+   M /trunk/WIM.lua
+   M /trunk/WIM.toc
+
+Added support for CHAT_MSG_BN_WHISPER(_INFORM)
+------------------------------------------------------------------------
+r260 | pazza | 2010-06-23 10:02:45 +0000 (Wed, 23 Jun 2010) | 1 line
+Changed paths:
+   M /trunk/Modules/WhisperEngine.lua
+   M /trunk/Sources/Hooks.lua
+   M /trunk/Sources/WindowHandler.lua
+
+added fix for dynamic ChatFrameEditBoxes
+------------------------------------------------------------------------
+r259 | 01satkins | 2010-06-07 18:51:43 +0000 (Mon, 07 Jun 2010) | 1 line
+Changed paths:
+   M /trunk/Modules/History.lua
+
+Save Party Leader chat to History
+------------------------------------------------------------------------
