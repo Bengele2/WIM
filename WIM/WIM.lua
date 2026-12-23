@@ -328,7 +328,14 @@ function WIM:EventHandler(event,...)
 end
 
 -- This is WIM's core event controler.
+local variablesLoaded = false;
 function WIM:CoreEventHandler(event, ...)
+
+    -- HoT: VARIABLES_LOADED can fire more than once; WIM must only start up once.
+    if(event == "VARIABLES_LOADED") then
+        if(variablesLoaded) then return; end
+        variablesLoaded = true;
+    end
 
     -- Core WIM Event Handlers.
     dPrint("Event '"..event.."' received.");
@@ -486,7 +493,7 @@ function TalentsToString(talents, class)
         if(talents == "0/0/0") then return L["None"]; end
         
         local classTbl = constants.classes[class];
-	if(not classTbl) then
+	if(not classTbl or not classTbl.talent) then -- HoT: archetypes have no talent tabs
                 return talents;
         end
         
@@ -517,6 +524,10 @@ function TalentsToString(talents, class)
 end
 
 function GetTalentSpec()
+        -- HoT: the stock talent tabs don't exist; share the archetype instead.
+        if(type(_G.GetUnitSubclass) == "function") then
+                return _G.GetTimewalkerSubclassStr(_G.GetUnitSubclass("player"));
+        end
         local talents, tabs = "", _G.GetNumTalentTabs();
         for i=1, tabs do
                 local name, iconTexture, pointsSpent, background = _G.GetTalentTabInfo(i);

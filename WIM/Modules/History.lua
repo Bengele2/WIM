@@ -120,7 +120,7 @@ end
 
 
 local function recordWhisper(inbound, ...)
-    local msg, from = ...;
+    local msg, from, _, _, _, flag = ...;
     local db = db.history.whispers;
     local win = windows.active.whisper[from] or windows.active.chat[from] or windows.active.w2w[from];
     if(win and (lists.gm[from] or db.all or (db.friends and (lists.friends[from] or win.isBN)) or (db.guild and lists.guild[from]))) then
@@ -132,6 +132,7 @@ local function recordWhisper(inbound, ...)
             type = 1, -- whisper
             inbound = inbound or false,
             from = inbound and from or env.character,
+            flag = flag == "DISCORD" and flag or nil, -- HoT: keep the Discord icon in history
             msg = msg,
             time = _G.time();
         });
@@ -229,7 +230,7 @@ function History:OnWindowCreated(win)
                     win.nextStamp = tmpTable[i].time;
                     win.nextStampColor = db.displayColors.historyOut;
                     win:AddMessage(applyMessageFormatting(win.widgets.chat_display, "CHAT_MSG_WHISPER", tmpTable[i].msg, tmpTable[i].from,
-                                    nil, nil, nil, nil, nil, nil, nil, nil, -i), color.r, color.g, color.b);
+                                    nil, nil, nil, tmpTable[i].flag, nil, nil, nil, nil, -i), color.r, color.g, color.b);
                 end
                 win.widgets.chat_display:AddMessage(" ");
             end
@@ -280,7 +281,7 @@ end
 
 
 local function recordChannelChat(recordAs, ChannelType, ...)
-    local msg, from = ...;
+    local msg, from, _, _, _, flag = ...;
     local db = db.history.whispers;
     local win = windows.active.chat[recordAs];
     if(win) then
@@ -294,6 +295,7 @@ local function recordChannelChat(recordAs, ChannelType, ...)
             channelName = recordAs,
             type = 2, -- chat
             from = from,
+            flag = flag == "DISCORD" and flag or nil, -- HoT: keep the Discord icon in history
             msg = msg,
             time = _G.time();
         });
@@ -1239,7 +1241,7 @@ table.insert(ViewTypes, {
             end
                 frame.nextStamp = msg.time;
                 frame:AddMessage(applyStringModifiers(applyMessageFormatting(frame, "CHAT_MSG_"..(msg.event or "WHISPER"), msg.msg, msg.from,
-                        nil, nil, nil, nil, 0, msg.channelName and ChannelCache[msg.channelName], msg.channelName, nil, chatFrameMsgId), frame), color.r, color.g, color.b);
+                        nil, nil, nil, msg.flag, 0, msg.channelName and ChannelCache[msg.channelName], msg.channelName, nil, chatFrameMsgId), frame), color.r, color.g, color.b);
                 chatFrameMsgId = chatFrameMsgId > -1000 and chatFrameMsgId - 1 or -1;
                 
         end

@@ -128,6 +128,14 @@ WIM.AddLocale("enUS", {
     ["Warlock"] = true,
     ["Warrior"] = true,
     ["Death Knight"] = true,
+    -- HoT: archetypes
+    ["Timewalker"] = true,
+    ["Warden"] = true,
+    ["Historian"] = true,
+    ["Weaver"] = true,
+    ["Watcher"] = true,
+    ["Ranger"] = true,
+    ["Savage"] = true,
     
     -- Female Class Names --
     ["DruidF"] = "Druid",

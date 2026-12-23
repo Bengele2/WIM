@@ -746,7 +746,13 @@ SlashCmdList['WHO'] = function(msg)
 	--local self = lib
 	
 	if(msg == '')then
-		lib:GuiWho(WhoFrame_GetDefaultWhoCommand())
+		if type(GetUnitSubclass) == 'function' then
+			-- HoT: a plain /who opens the Who list and searches everyone
+			ShowWhoPanel()
+			lib:GuiWho('')
+		else
+			lib:GuiWho(WhoFrame_GetDefaultWhoCommand())
+		end
 	elseif(WhoFrame:IsVisible())then
 		lib:GuiWho(msg)
 	else
@@ -898,7 +904,15 @@ function lib:ProcessWhoResults()
 	local num
 	self.Total, num = GetNumWhoResults()
 	for i=1, num do
-		local charname, guildname, level, race, class, zone, nonlocalclass = GetWhoInfo(i)
+		local charname, guildname, level, race, class, zone, nonlocalclass, subclass = GetWhoInfo(i)
+		-- HoT: the class is the archetype, and high levels are sent as "Name|extra levels"
+		if subclass and GetTimewalkerSubclassStr then
+			class = GetTimewalkerSubclassStr(subclass)
+		end
+		local realname, extra = (charname or ""):match("^([^|]+)|(%d+)")
+		if realname then
+			charname, level = realname, level + tonumber(extra)
+		end
 		self.Result[i] = {Name=charname, Guild=guildname, Level=level, Race=race, Class=class, Zone=zone, NoLocaleClass=nonlocalclass }
 	end
 	

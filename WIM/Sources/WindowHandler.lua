@@ -778,6 +778,12 @@ local function instantiateWindow(obj)
     widgets.class_icon = widgets.Backdrop:CreateTexture(fName.."BackdropClassIcon", "BACKGROUND");
     widgets.class_icon.widgetName = "class_icon";
     widgets.class_icon.parentWindow = obj;
+    -- HoT: archetype icons are whole icon textures, not cells of the class icon sheet.
+    widgets.archetype_icon = widgets.Backdrop:CreateTexture(fName.."BackdropArchetypeIcon", "BACKGROUND");
+    widgets.archetype_icon.widgetName = "archetype_icon";
+    widgets.archetype_icon.parentWindow = obj;
+    widgets.archetype_icon:SetPoint("CENTER", widgets.class_icon, "CENTER", 0, 0);
+    widgets.archetype_icon:Hide();
     widgets.Backdrop.tl = widgets.Backdrop:CreateTexture(fName.."Backdrop_TL", "BORDER");
     widgets.Backdrop.tr = widgets.Backdrop:CreateTexture(fName.."Backdrop_TR", "BORDER");
     widgets.Backdrop.bl = widgets.Backdrop:CreateTexture(fName.."Backdrop_BL", "BORDER");
@@ -852,6 +858,9 @@ local function instantiateWindow(obj)
     
     obj.UpdateIcon = function(self)
         local icon = self.widgets.class_icon;
+        -- HoT: start from the normal class icon; archetypes switch to their own below.
+        icon:Show();
+        self.widgets.archetype_icon:Hide();
         if(self.type == "chat" and self.chatType) then
                 icon:SetTexture(GetSelectedSkin().message_window.widgets.class_icon.chatAlphaMask);
                 local color = _G.ChatTypeInfo[string.upper(self.chatType)];
@@ -874,7 +883,19 @@ local function instantiateWindow(obj)
                 		classTag = "blank";
                 	end
                 end
-                icon:SetTexCoord(unpack(GetSelectedSkin().message_window.widgets.class_icon[classTag]));
+                local iconSkin = GetSelectedSkin().message_window.widgets.class_icon;
+                local archetype = constants.classes[self.class] and constants.classes[self.class].archetype;
+                if(archetype and not iconSkin[classTag]) then
+                        -- HoT: the skin has no art for archetypes; show HoT's icon, sized like the sheet's round icons.
+                        local archetypeIcon = self.widgets.archetype_icon;
+                        archetypeIcon:SetWidth(icon:GetWidth() * .6);
+                        archetypeIcon:SetHeight(icon:GetHeight() * .6);
+                        _G.SetPortraitToTexture(archetypeIcon, _G.GetTimewalkerSubclassIcon(archetype));
+                        archetypeIcon:Show();
+                        icon:Hide();
+                else
+                        icon:SetTexCoord(unpack(iconSkin[classTag] or iconSkin.blank));
+                end
                 if(constants.classes[self.class]) then
                         self.classColor = constants.classes[self.class].color;
                         if(GetSelectedSkin().message_window.widgets.from.use_class_color) then
@@ -1882,12 +1903,17 @@ local function applyBracket(index)
                 end
 end
 
+-- HoT: messages relayed from Discord carry the "DISCORD" flag; show HoT's Discord icon before the name.
+local function getDiscordIcon(flag)
+                return flag == "DISCORD" and "|TInterface\\ChatFrame\\UI-ChatIcon-Discord.blp:0:2:0:-3|t " or "";
+end
+
 RegisterMessageFormatting(L["Default"], function(smf, event, ...)
 		local arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12 = ...;
                 arg11 = arg11 or 0;
                 local doColoredNames = constants.classes.GetColoredNameByChatEvent;
 		if(event == "CHAT_MSG_WHISPER") then
-			return applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
+			return getDiscordIcon(arg6)..applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
 		elseif(event == "CHAT_MSG_WHISPER_INFORM") then
                         arg11 = arg11 or 0;
 			return applyBracket().."|Hplayer:".._G.UnitName("player")..":"..arg11.."|h"..(db.coloredNames and constants.classes.GetMyColoredName() or _G.UnitName("player")).."|h"..applyBracket(2)..": "..arg1;
@@ -1908,9 +1934,9 @@ RegisterMessageFormatting(L["Default"], function(smf, event, ...)
                 elseif(event == "CHAT_MSG_GUILD" or event == "CHAT_MSG_OFFICER" or event == "CHAT_MSG_PARTY" or
                                 event == "CHAT_MSG_RAID" or event == "CHAT_MSG_RAID_LEADER" or event == "CHAT_MSG_SAY" or event == "CHAT_MSG_PARTY_LEADER" or
                                 event == "CHAT_MSG_CHANNEL" or event == "CHAT_MSG_BATTLEGROUND" or event == "CHAT_MSG_BATTLEGROUND_LEADER") then
-                        return applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
+                        return getDiscordIcon(arg6)..applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
                 elseif(event == "CHAT_MSG_RAID_WARNING") then
-                        return _G.RAID_WARNING.." "..applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
+                        return _G.RAID_WARNING.." "..getDiscordIcon(arg6)..applyBracket().."|Hplayer:"..arg2..":"..arg11.."|h"..(db.coloredNames and doColoredNames(event, ...) or arg2).."|h"..applyBracket(2)..": "..arg1;
                 elseif(event == "CHAT_MSG_CHANNEL_JOIN") then
                         return string.format(_G.CHAT_CHANNEL_JOIN_GET, arg2);
                 elseif(event == "CHAT_MSG_CHANNEL_LEAVE") then

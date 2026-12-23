@@ -21,6 +21,18 @@ local classList = {
 
 constants.classListEng = classList;
 
+-- HoT: Hour of Twilight is classless. A player's "class" is their archetype, or Timewalker before they pick one.
+local isHoT = type(_G.GetUnitSubclass) == "function";
+local hotArchetypes = {
+     {id = 12, name = "Timewalker", tag = "TIMEWALKER",    color = "ff7d0a"},
+     {id = 13, name = "Warden",     tag = "SUB_WARDEN",    color = "c79c6e"},
+     {id = 14, name = "Historian",  tag = "SUB_HISTORIAN", color = "ffffff"},
+     {id = 15, name = "Weaver",     tag = "SUB_WEAVER",    color = "69ccf0"},
+     {id = 16, name = "Watcher",    tag = "SUB_WATCHER",   color = "fff569"},
+     {id = 17, name = "Ranger",     tag = "SUB_RANGER",    color = "abd473"},
+     {id = 18, name = "Savage",     tag = "SUB_SAVAGE",    color = "c41e3a"}
+};
+
 --Male Classes - this doesn't apply to every locale
 classes[L["Druid"]]	= {
                               color = "ff7d0a",
@@ -89,6 +101,22 @@ for i=1, table.getn(classList) do
      end
 end
 
+-- HoT: add the archetypes, and offer them instead of the WotLK classes in class lists.
+if(isHoT) then
+     local hotList = {};
+     for i=1, #hotArchetypes do
+          local info = hotArchetypes[i];
+          local color = _G.RAID_CLASS_COLORS[info.tag];
+          classes[L[info.name]] = {
+               color = color and string.format("%.2x%.2x%.2x", color.r*255, color.g*255, color.b*255) or info.color,
+               tag = info.tag,
+               archetype = info.id
+          };
+          hotList[i] = info.name;
+     end
+     constants.classListEng = hotList;
+end
+
 
 classes.GetClassByTag = function(t)
      for class, tbl in pairs(classes) do
@@ -111,6 +139,10 @@ function classes.GetMyColoredName()
      local name = _G.UnitName("player");
      local class, englishClass = _G.UnitClass("player");
      local classColorTable = _G.RAID_CLASS_COLORS[englishClass];
+     if(isHoT) then
+          -- HoT: UnitClass can return a stale stock class; use the archetype's color.
+          classColorTable = _G.GetTimewalkerSubclassColor(_G.GetUnitSubclass("player") or 12);
+     end
      return string.format("\124cff%.2x%.2x%.2x", classColorTable.r*255, classColorTable.g*255, classColorTable.b*255)..name.."\124r"
 end
 
